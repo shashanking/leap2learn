@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Dashboard - Leap to Learn</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body {
+      background: #f5f7fb;
+    }
+    .dashboard-container {
+      width: 95%;
+      max-width: 1200px;
+      margin: 30px auto;
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px 18px 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+    }
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .dashboard-header h1 {
+      font-size: 1.4rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    thead {
+      background: #f3f4f6;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+    tbody tr:nth-child(even) {
+      background-color: #fafafa;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .meta {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <div class="dashboard-header">
+      <h1>Lead Dashboard</h1>
+      <a href="/" class="primary-btn">View Landing Page</a>
+    </div>
+    <p class="meta">All leads captured from the admission popup form.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>State</th>
+          <th>City</th>
+          <th>Course</th>
+          <th>Consent</th>
+          <th>Submitted At</th>
+        </tr>
+      </thead>
+      <tbody id="leads-body">
+        <tr>
+          <td colspan="9">Loading leads...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    async function loadLeads() {
+      const tbody = document.getElementById('leads-body');
+      tbody.innerHTML = '<tr><td colspan="9">Loading leads...</td></tr>';
+
+      try {
+        const res = await fetch('/api/leads');
+        const leads = await res.json();
+
+        if (!Array.isArray(leads) || leads.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9">No leads yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = '';
+        leads
+          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+          .forEach((lead, index) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${index + 1}</td>
+              <td>${lead.name || ''}</td>
+              <td>${lead.email || ''}</td>
+              <td>${lead.phone || ''}</td>
+              <td>${lead.state || ''}</td>
+              <td>${lead.city || ''}</td>
+              <td>${lead.course || ''}</td>
+              <td><span class="badge">${lead.consent ? 'Yes' : 'No'}</span></td>
+              <td>${lead.createdAt ? new Date(lead.createdAt).toLocaleString() : ''}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+      } catch (error) {
+        console.error(error);
+        tbody.innerHTML = '<tr><td colspan="9">Failed to load leads.</td></tr>';
+      }
+    }
+
+    loadLeads();
+  </script>
+</body>
+</html>
